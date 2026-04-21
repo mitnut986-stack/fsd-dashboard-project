@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FSD Course Evaluation Dashboard 2024-25</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Khmer OS','Hanuman',system-ui,sans-serif;background:#f5f5f2;color:#222;min-height:100vh}
+  header{background:#1a3a6b;color:#fff;padding:20px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  header h1{font-size:20px;font-weight:600}
+  header p{font-size:13px;opacity:.75;margin-top:4px}
+  .badge{background:rgba(255,255,255,0.15);padding:6px 14px;border-radius:20px;font-size:13px}
+  .container{max-width:1100px;margin:0 auto;padding:24px 20px}
+
+  /* NAV TABS */
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+  .nav-btn{padding:8px 18px;font-size:14px;border:1.5px solid #d0d0c8;border-radius:8px;background:#fff;color:#555;cursor:pointer;transition:all .15s;font-family:inherit}
+  .nav-btn.active{background:#1a3a6b;color:#fff;border-color:#1a3a6b}
+  .nav-btn:hover:not(.active){background:#f0f0ea;border-color:#bbb}
+
+  .panel{display:none}.panel.active{display:block}
+
+  /* METRICS */
+  .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:24px}
+  .metric{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.07);text-align:center}
+  .metric .lbl{font-size:12px;color:#888;margin-bottom:6px}
+  .metric .val{font-size:26px;font-weight:700}
+
+  /* CARDS */
+  .card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.07);margin-bottom:20px}
+  .card-title{font-size:14px;font-weight:600;color:#444;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #f0f0ea}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){.two-col{grid-template-columns:1fr}}
+
+  /* SUBJECT TABS */
+  .stabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .stab{padding:6px 14px;font-size:13px;border:1.5px solid #ccc;border-radius:20px;background:#fff;color:#555;cursor:pointer;transition:all .15s;font-family:inherit}
+  .stab.active{background:#1a3a6b;color:#fff;border-color:#1a3a6b}
+
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;color:#666}
+  .ld{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:4px;vertical-align:middle}
+  .chart-wrap{position:relative;width:100%}
+
+  footer{text-align:center;padding:24px;font-size:12px;color:#999;border-top:1px solid #e5e5e0;margin-top:12px}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📊 FSD Course Evaluation Dashboard</h1>
+    <p>Academic Year 2024–2025 · Students Only Responses</p>
+  </div>
+  <div class="badge">318 responses</div>
+</header>
+
+<div class="container">
+
+  <!-- NAV -->
+  <div class="nav">
+    <button class="nav-btn active" onclick="switchTab('overview')">ទិដ្ឋភាពទូទៅ</button>
+    <button class="nav-btn" onclick="switchTab('subjects')">តាមមុខវិជ្ជា</button>
+    <button class="nav-btn" onclick="switchTab('methods')">វិធីសាស្ត្របង្រៀន</button>
+    <button class="nav-btn" onclick="switchTab('tools')">ឧបករណ៍ / ល្បែងសិក្សា</button>
+  </div>
+
+  <!-- ===== OVERVIEW ===== -->
+  <div class="panel active" id="panel-overview">
+    <div class="metrics">
+      <div class="metric"><div class="lbl">សិស្សទាំងអស់</div><div class="val" style="color:#1a3a6b">318</div></div>
+      <div class="metric"><div class="lbl">ពេញចិត្ត</div><div class="val" style="color:#2d7a50">90.9%</div></div>
+      <div class="metric"><div class="lbl">ខ្លះៗ</div><div class="val" style="color:#d97706">8.2%</div></div>
+      <div class="metric"><div class="lbl">មិនពេញចិត្ត</div><div class="val" style="color:#c0392b">0.9%</div></div>
+      <div class="metric"><div class="lbl">មុខវិជ្ជាល្អបំផុត</div><div class="val" style="font-size:16px;color:#d97706">កុំព្យូទ័រ</div></div>
+      <div class="metric"><div class="lbl">ត្រូវការកែ</div><div class="val" style="font-size:16px;color:#c0392b">រូបវិទ្យា</div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">ចំនួនសិស្សតាមថ្នាក់</div>
+        <div class="chart-wrap" style="height:240px"><canvas id="gradeChart" role="img" aria-label="Students by section">SB8-9:111,SoB:99,SoH:34,SoC:28,Film:25,SoM:21</canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">ការពេញចិត្តរបស់សិស្ស (សរុប)</div>
+        <div style="text-align:center;margin-bottom:8px">
+          <div class="legend" style="justify-content:center">
+            <span><span class="ld" style="background:#2d7a50"></span>ពេញចិត្ត (289)</span>
+            <span><span class="ld" style="background:#d97706"></span>ខ្លះៗ (26)</span>
+            <span><span class="ld" style="background:#c0392b"></span>មិនពេញចិត្ត (3)</span>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:200px"><canvas id="overallChart" role="img" aria-label="Overall satisfaction doughnut">Satisfied:289,Partial:26,No:3</canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">% ពេញចិត្ត តាមមុខវិជ្ជា (មធ្យម)</div>
+      <div class="chart-wrap" style="height:280px"><canvas id="subjectOverview" role="img" aria-label="Subject satisfaction overview"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ===== SUBJECTS DETAIL ===== -->
+  <div class="panel" id="panel-subjects">
+    <div class="stabs" id="stabs">
+      <button class="stab active" onclick="switchS(0)">Life Skill</button>
+      <button class="stab" onclick="switchS(1)">ភាសាខ្មែរ</button>
+      <button class="stab" onclick="switchS(2)">គណិតវិទ្យា</button>
+      <button class="stab" onclick="switchS(3)">កុំព្យូទ័រ</button>
+      <button class="stab" onclick="switchS(4)">ចំណេះដឹង & អាស៊ាន</button>
+      <button class="stab" onclick="switchS(5)">រូបវិទ្យា</button>
+      <button class="stab" onclick="switchS(6)">គីមីវិទ្យា</button>
+    </div>
+    <div id="subjectPanels"></div>
+  </div>
+
+  <!-- ===== METHODS ===== -->
+  <div class="panel" id="panel-methods">
+    <div class="card">
+      <div class="card-title">វិធីសាស្ត្របង្រៀន — % ពេញចិត្ត</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#1a3a6b"></span>ពេញចិត្ត</span>
+        <span><span class="ld" style="background:#d97706"></span>ខ្លះៗ</span>
+        <span><span class="ld" style="background:#c0392b"></span>មិនពេញចិត្ត</span>
+      </div>
+      <div class="chart-wrap" style="height:480px"><canvas id="methodChart" role="img" aria-label="Teaching methods stacked bar"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ===== TOOLS ===== -->
+  <div class="panel" id="panel-tools">
+    <div class="card">
+      <div class="card-title">ឧបករណ៍ / ល្បែងសិក្សា — ចំណាត់ថ្នាក់ % ពេញចិត្ត</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#2d7a50"></span>≥80% ល្អ</span>
+        <span><span class="ld" style="background:#d97706"></span>60-79% មធ្យម</span>
+        <span><span class="ld" style="background:#c0392b"></span>&lt;60% ត្រូវកែ</span>
+      </div>
+      <div class="chart-wrap" style="height:540px"><canvas id="toolChart" role="img" aria-label="Tools ranking bar chart"></canvas></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>FSD Academic Year 2024–2025 · Course Evaluation Report · Generated by Claude</footer>
+
+<script>
+const gC='rgba(0,0,0,0.06)', tC='#555';
+Chart.defaults.font.family="'Khmer OS',system-ui,sans-serif";
+Chart.defaults.color=tC;
+
+// TAB NAVIGATION
+function switchTab(id){
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>{
+    const ids=['overview','subjects','methods','tools'];
+    b.classList.toggle('active',ids[i]===id);
+  });
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+id));
+}
+
+// ===== OVERVIEW CHARTS =====
+new Chart(document.getElementById('gradeChart'),{
+  type:'bar',
+  data:{
+    labels:['SB8-9','SoB','SoH','SoC','Film','SoM'],
+    datasets:[{label:'ចំនួនសិស្ស',data:[111,99,34,28,25,21],
+      backgroundColor:['#1a3a6b','#885fb5','#2d7a50','#d97706','#c0392b','#0f6e56'],borderRadius:5}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{x:{grid:{color:gC},ticks:{color:tC}},y:{grid:{color:gC},ticks:{color:tC}}}}
+});
+
+new Chart(document.getElementById('overallChart'),{
+  type:'doughnut',
+  data:{labels:['ពេញចិត្ត','ខ្លះៗ','មិនពេញចិត្ត'],
+    datasets:[{data:[289,26,3],backgroundColor:['#2d7a50','#d97706','#c0392b'],borderWidth:2,borderColor:'#fff'}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.label+': '+c.parsed+' ('+Math.round(c.parsed/318*100)+'%)'}}}}
+});
+
+const sLabels=['រូបវិទ្យា','គីមីវិទ្យា','ចំណេះដឹង & អាស៊ាន','ភាសាខ្មែរ','គណិតវិទ្យា','Life Skill','កុំព្យូទ័រ'];
+const sData=[67.4,77.4,79.2,80.6,84.4,84.6,86.7];
+new Chart(document.getElementById('subjectOverview'),{
+  type:'bar',
+  data:{labels:sLabels,datasets:[{label:'% ពេញចិត្ត',data:sData,
+    backgroundColor:sData.map(v=>v>=85?'#2d7a50':v>=75?'#1a3a6b':'#c0392b'),borderRadius:5}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.x+'%'}}},
+    scales:{x:{min:0,max:100,grid:{color:gC},ticks:{color:tC,callback:v=>v+'%'}},
+      y:{grid:{display:false},ticks:{color:tC}}}}
+});
+
+// ===== SUBJECT DETAIL =====
+const SDATA={
+  'Life Skill':{total:318,color:'#885fb5',
+    curriculum:{labels:['ងាយយល់','ការសម្ភាសន៍ជំនាញ','សារប្រយោជន៍','ជំនាញទន់'],
+      pos:[216,282,298,280],mid:[99,34,18,36],neg:[3,2,2,2],t:[318,318,318,318]},
+    teacher:{labels:['ពន្យល់ងាយយល់','វិធីសាស្ត្របង្រៀន','ទទួលចំណេះដឹង','ល្បែងសិក្សា','សម្ភារបង្រៀន'],
+      pos:[271,273,240,276,288],mid:[46,44,76,39,27],neg:[1,1,2,3,3],t:[318,318,318,318,318]}},
+  'ភាសាខ្មែរ':{total:318,color:'#2d7a50',
+    curriculum:{labels:['ពេញចិត្តមុខវិជ្ជា','ងាយស្រួល','សារប្រយោជន៍','ចំនួនមេរៀន'],
+      pos:[273,202,275,275],mid:[43,112,40,40],neg:[2,4,3,3],t:[318,318,318,318]},
+    teacher:{labels:['ពន្យល់ងាយយល់','វិធីសាស្ត្របង្រៀន','ទទួលចំណេះដឹង','ល្បែងសិក្សា','សម្ភារបង្រៀន'],
+      pos:[278,271,260,271,284],mid:[39,46,57,44,30],neg:[1,1,1,3,4],t:[318,318,318,318,318]}},
+  'គណិតវិទ្យា':{total:318,color:'#1a3a6b',
+    curriculum:{labels:['ពេញចិត្តមុខវិជ្ជា','ងាយស្រួល','សារប្រយោជន៍','ចំនួនមេរៀន'],
+      pos:[288,203,295,288],mid:[29,114,23,30],neg:[1,1,0,0],t:[318,318,318,318]},
+    teacher:{labels:['ពន្យល់ងាយយល់','វិធីសាស្ត្របង្រៀន','ទទួលចំណេះដឹង','ល្បែងសិក្សា','សម្ភារបង្រៀន'],
+      pos:[281,266,273,274,285],mid:[36,49,44,39,31],neg:[1,3,1,5,2],t:[318,318,318,318,318]}},
+  'កុំព្យូទ័រ':{total:318,color:'#d97706',
+    curriculum:{labels:['ពេញចិត្តមុខវិជ្ជា','ងាយស្រួល','សារប្រយោជន៍','ចំនួនមេរៀន'],
+      pos:[299,213,303,288],mid:[19,105,15,30],neg:[0,0,0,0],t:[318,318,318,318]},
+    teacher:{labels:['ពន្យល់ងាយយល់','វិធីសាស្ត្របង្រៀន','ទទួលចំណេះដឹង','ល្បែងសិក្សា','សម្ភារបង្រៀន'],
+      pos:[291,274,274,284,286],mid:[27,44,44,33,31],neg:[0,0,0,1,1],t:[318,318,318,318,318]}},
+  'ចំណេះដឹង & អាស៊ាន':{total:276,color:'#0f6e56',
+    curriculum:{labels:['ពេញចិត្តមុខវិជ្ជា','ងាយស្រួល','សារប្រយោជន៍','ចំនួនមេរៀន'],
+      pos:[239,187,215,233],mid:[32,83,54,39],neg:[4,6,7,4],t:[275,276,276,276]},
+    teacher:{labels:['ពន្យល់ងាយយល់','វិធីសាស្ត្របង្រៀន','ទទួលចំណេះដឹង','ល្បែងសិក្សា','សម្ភារបង្រៀន'],
+      pos:[250,234,231,239,247],mid:[24,41,46,36,29],neg:[5,4,2,3,2],t:[279,279,279,278,278]}},
+  'រូបវិទ្យា':{total:168,color:'#c0392b',
+    curriculum:{labels:['ពេញចិត្តមុខវិជ្ជា','ងាយស្រួល','សារប្រយោជន៍','ចំនួនមេរៀន'],
+      pos:[118,74,131,129],mid:[49,89,33,37],neg:[0,4,4,2],t:[167,167,168,168]},
+    teacher:{labels:['ពន្យល់ងាយយល់','វិធីសាស្ត្របង្រៀន','ទទួលចំណេះដឹង','ល្បែងសិក្សា','សម្ភារបង្រៀន'],
+      pos:[144,137,133,143,151],mid:[32,37,41,30,23],neg:[0,2,2,3,3],t:[176,176,176,176,177]}},
+  'គីមីវិទ្យា':{total:168,color:'#a84632',
+    curriculum:{labels:['ពេញចិត្តមុខវិជ្ជា','ងាយស្រួល','សារប្រយោជន៍','ចំនួនមេរៀន'],
+      pos:[142,107,125,146],mid:[22,56,38,18],neg:[4,5,5,4],t:[168,168,168,168]},
+    teacher:{labels:['ពន្យល់ងាយយល់','វិធីសាស្ត្របង្រៀន','ទទួលចំណេះដឹង','ល្បែងសិក្សា','សម្ភារបង្រៀន'],
+      pos:[157,144,154,157,160],mid:[19,32,22,17,16],neg:[1,1,1,3,1],t:[177,177,177,177,177]}}
+};
+const SNAMES=Object.keys(SDATA);
+const builtS={};
+
+function pct(p,t){return Math.round(p/t*100);}
+
+function buildSubject(idx){
+  if(builtS[idx]) return;
+  builtS[idx]=true;
+  const name=SNAMES[idx],d=SDATA[name];
+  const curAvg=Math.round(d.curriculum.pos.reduce((a,v,i)=>a+pct(v,d.curriculum.t[i]),0)/d.curriculum.pos.length);
+  const tchAvg=Math.round(d.teacher.pos.reduce((a,v,i)=>a+pct(v,d.teacher.t[i]),0)/d.teacher.pos.length);
+  const ov=Math.round((curAvg+tchAvg)/2);
+  const ovC=ov>=80?'#2d7a50':ov>=65?'#d97706':'#c0392b';
+
+  const div=document.createElement('div');
+  div.className='spanel';div.id='sp-'+idx;
+  div.innerHTML=`
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:20px">
+  <div class="metric"><div class="lbl">ចំនួនឆ្លើយ</div><div class="val" style="color:${d.color}">${d.total}</div></div>
+  <div class="metric"><div class="lbl">% ពេញចិត្ត (មធ្យម)</div><div class="val" style="color:${ovC}">${ov}%</div></div>
+  <div class="metric"><div class="lbl">កម្មវិធីសិក្សា</div><div class="val" style="color:#1a3a6b">${curAvg}%</div></div>
+  <div class="metric"><div class="lbl">ការវាយតម្លៃគ្រូ</div><div class="val" style="color:#885fb5">${tchAvg}%</div></div>
+</div>
+<div class="legend">
+  <span><span class="ld" style="background:#1a3a6b"></span>ពេញចិត្ត</span>
+  <span><span class="ld" style="background:#d97706"></span>ខ្លះៗ</span>
+  <span><span class="ld" style="background:#c0392b"></span>មិនពេញចិត្ត</span>
+</div>
+<div class="two-col">
+  <div class="card">
+    <div class="card-title">📚 កម្មវិធីសិក្សា</div>
+    <div class="chart-wrap" style="height:${d.curriculum.labels.length*58+60}px"><canvas id="cur-${idx}"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">👨‍🏫 ការវាយតម្លៃគ្រូ</div>
+    <div class="chart-wrap" style="height:${d.teacher.labels.length*58+60}px"><canvas id="tch-${idx}"></canvas></div>
+  </div>
+</div>`;
+  document.getElementById('subjectPanels').appendChild(div);
+
+  setTimeout(()=>{
+    const mk=(id,labels,pos,mid,neg,totals)=>{
+      new Chart(document.getElementById(id),{
+        type:'bar',
+        data:{labels,datasets:[
+          {label:'ពេញចិត្ត',data:pos.map((p,i)=>pct(p,totals[i])),backgroundColor:'#1a3a6b',stack:'s'},
+          {label:'ខ្លះៗ',data:mid.map((m,i)=>pct(m,totals[i])),backgroundColor:'#d97706',stack:'s'},
+          {label:'មិនពេញចិត្ត',data:neg.map((n,i)=>pct(n,totals[i])),backgroundColor:'#c0392b',stack:'s'}
+        ]},
+        options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+          plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.parsed.x+'%'}}},
+          scales:{x:{stacked:true,max:100,grid:{color:gC},ticks:{color:tC,callback:v=>v+'%',font:{size:11}}},
+            y:{stacked:true,grid:{display:false},ticks:{color:tC,font:{size:12}}}}}
+      });
+    };
+    mk('cur-'+idx,d.curriculum.labels,d.curriculum.pos,d.curriculum.mid,d.curriculum.neg,d.curriculum.t);
+    mk('tch-'+idx,d.teacher.labels,d.teacher.pos,d.teacher.mid,d.teacher.neg,d.teacher.t);
+  },80);
+}
+
+function switchS(idx){
+  document.querySelectorAll('.stab').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  document.querySelectorAll('.spanel').forEach(p=>p.style.display='none');
+  buildSubject(idx);
+  const sp=document.getElementById('sp-'+idx);
+  if(sp) sp.style.display='block';
+}
+
+buildSubject(0);
+document.getElementById('sp-0').style.display='block';
+
+// ===== METHODS =====
+const mNames=['Flipped Classroom','CBL (សហការ)','PBL (ដោះស្រាយ)','PBL (គម្រោង)','Experiential',
+  'Think Pair Share','Give one Get one','Gallery walk','Mind map','Hot potato','Donut',
+  'Quizzes','Kahoot','Google Form','Wheel of Name','Online Stop Watch','Flippity app',
+  'Team picker wheel','Edredo','Math is Fun','Edpuzzle','Presentation','Role Play','Reflection',
+  'ពិសោធន៍រូបវិទ្យា','ពិសោធន៍គីមីវិទ្យា'];
+const mPos=[260,255,239,222,264,255,238,230,231,170,139,276,287,265,182,169,149,166,152,190,165,271,167,240,135,151];
+const mMid=[54,56,69,83,44,62,74,68,66,95,91,40,27,45,96,77,86,83,80,71,76,41,83,61,39,28];
+const mNeg=[3,4,3,4,7,1,4,10,9,18,20,1,1,3,9,11,12,15,19,11,11,5,17,6,4,4];
+const mT=mPos.map((p,i)=>p+mMid[i]+mNeg[i]);
+new Chart(document.getElementById('methodChart'),{
+  type:'bar',
+  data:{labels:mNames,datasets:[
+    {label:'ពេញចិត្ត',data:mPos.map((p,i)=>Math.round(p/mT[i]*100)),backgroundColor:'#1a3a6b',stack:'s'},
+    {label:'ខ្លះៗ',data:mMid.map((m,i)=>Math.round(m/mT[i]*100)),backgroundColor:'#d97706',stack:'s'},
+    {label:'មិនពេញចិត្ត',data:mNeg.map((n,i)=>Math.round(n/mT[i]*100)),backgroundColor:'#c0392b',stack:'s'}
+  ]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.parsed.x+'%'}}},
+    scales:{x:{stacked:true,max:100,grid:{color:gC},ticks:{color:tC,callback:v=>v+'%'}},
+      y:{stacked:true,grid:{display:false},ticks:{color:tC,font:{size:12}}}}}
+});
+
+// ===== TOOLS =====
+const toolData=[
+  {name:'Kahoot',pct:91.1},{name:'Quizzes',pct:87.1},{name:'Presentation',pct:85.5},
+  {name:'Google Form',pct:84.7},{name:'Experiential',pct:83.8},{name:'ពិសោធន៍គីមីវិទ្យា',pct:82.5},
+  {name:'Flipped Classroom',pct:82.0},{name:'CBL',pct:81.0},{name:'Think Pair Share',pct:80.2},
+  {name:'Reflection',pct:78.2},{name:'PBL (ដោះស្រាយ)',pct:76.8},{name:'ពិសោធន៍រូបវិទ្យា',pct:75.8},
+  {name:'Mind map',pct:75.5},{name:'Give one Get one',pct:75.3},{name:'Gallery walk',pct:74.7},
+  {name:'PBL (គម្រោង)',pct:71.8},{name:'Math is Fun',pct:69.9},{name:'Online Stop Watch',pct:65.8},
+  {name:'Edpuzzle',pct:65.5},{name:'Wheel of Name',pct:63.4},{name:'Team picker wheel',pct:62.9},
+  {name:'Role Play',pct:62.5},{name:'Edredo',pct:60.6},{name:'Flippity app',pct:60.3},
+  {name:'Hot potato',pct:60.1},{name:'Donut',pct:55.6}
+].reverse();
+new Chart(document.getElementById('toolChart'),{
+  type:'bar',
+  data:{labels:toolData.map(d=>d.name),
+    datasets:[{label:'% ពេញចិត្ត',data:toolData.map(d=>d.pct),
+      backgroundColor:toolData.map(d=>d.pct>=80?'#2d7a50':d.pct>=60?'#d97706':'#c0392b'),borderRadius:4}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.x+'%'}}},
+    scales:{x:{min:0,max:100,grid:{color:gC},ticks:{color:tC,callback:v=>v+'%'}},
+      y:{grid:{display:false},ticks:{color:tC,font:{size:12}}}}}
+});
+</script>
+</body>
+</html>
